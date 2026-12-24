@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232448f0'/%3E%3Cpath d='M10 5v22M10 17h13v10M10 7h2' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<title>Fourlegs — a model agency for chairs</title>
+<meta name="description" content="Fourlegs is a concept chair shop run like a model agency. Meet 24 chairs, line them up by height, arrange them in a room and book the ones you like.">
+<style>
+/* Layout study: vvisual.biz (structure only). Motion style: #477 One Last Seat — cpp-3d-styles (MIT) */
+@font-face{font-family:Rethink;src:url(fonts/rethink.woff2) format("woff2");font-weight:400 800;font-display:block}
+:root{--ink:#0e0f12;--bg:#f1f2f3;--blue:#2448f0;--knee:#ffd21f;--g:12px;--m:20px;--ease:cubic-bezier(.2,.85,.2,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{font:550 17px/1.35 Rethink,system-ui,sans-serif;letter-spacing:-.01em;color:var(--ink);background:var(--bg);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1,h2,h3{font-weight:750;letter-spacing:-.055em;line-height:.9}
+.g8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--g);padding:0 var(--m)}
+img{display:block;-webkit-user-drag:none;user-select:none}
+
+section{scroll-margin-top:52px}
+header.g8{position:sticky;top:0;z-index:10;background:var(--bg);align-items:center;padding-top:10px;padding-bottom:10px;font-weight:700}
+header .lg{font-size:25px;letter-spacing:-.06em;line-height:1}
+header .by{grid-column:2/5;justify-self:start}
+.by{background:var(--ink);color:#fff;border-radius:6px;padding:9px 13px;font-weight:700;line-height:1.2;white-space:nowrap;transition:background .25s}
+.by:hover{background:var(--blue)}
+header a:not(.by):hover,footer li>*:hover{color:var(--blue)}
+header .bk{justify-self:end}
+.bk b{display:inline-block;min-width:1.75em;text-align:center;background:var(--blue);color:#fff;border-radius:5px;padding:2px 6px;margin-left:5px}
+
+/* the seats */
+#seats{padding-top:14px;padding-bottom:12vh;row-gap:44px;perspective:1500px}
+#seats h1{grid-column:span 4;font-size:clamp(46px,6.5vw,124px);align-self:start;padding-right:.2em;margin-left:-.04em}
+.t{position:relative;display:block;width:100%;aspect-ratio:.52}
+.t .bx{position:absolute;left:0;right:0;aspect-ratio:.75;perspective:900px}
+.t:nth-child(even) .bx{top:0}.t:nth-child(odd) .bx{bottom:0}
+.t .no{position:absolute;left:0;font-weight:700;line-height:1;transition:color .2s}
+.t:nth-child(even) .no{top:calc(100%*.52/.75 + 10px)}.t:nth-child(odd) .no{bottom:calc(100%*.52/.75 + 10px)}
+.t .un{position:absolute;inset:0;background:var(--c);overflow:hidden}
+.t .un img{position:absolute;left:50%;bottom:13%;height:62%;max-width:86%;object-fit:contain;object-position:50% 100%;translate:-50% 0}
+.t .pan{position:absolute;inset:-1px;transform-origin:50% 0;transition:transform .27s cubic-bezier(.5,0,.3,1);backface-visibility:hidden;will-change:transform}
+.t .pan img{width:100%;height:100%;object-fit:cover}
+.t.up .pan,.t:focus-visible .pan{transform:rotateX(89deg)}
+@media(hover:hover){.t:hover .pan{transform:rotateX(89deg)}}
+#seats.mono .un img{opacity:0}#seats.mono .un{background:var(--w)}
+#seats .nt{grid-column:span 4;align-self:end;font-size:clamp(24px,2.5vw,46px);font-weight:700;letter-spacing:-.045em;line-height:1.02}
+#seats .nt button{color:var(--blue);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.14em}
+
+/* line-up */
+#line{position:relative;background:var(--blue);color:#fff;overflow:hidden;height:max(calc(100svh - 52px),700px);user-select:none}
+#line h2{position:absolute;left:var(--m);top:22px;font-size:clamp(46px,6.5vw,124px);margin-left:-.04em;z-index:3;pointer-events:none}
+#line .ct{position:absolute;right:var(--m);top:26px;z-index:4;width:min(400px,calc(100% - 40px))}
+.seg{display:flex;gap:6px;margin-bottom:14px}.seg label{flex:1;cursor:pointer}.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;white-space:nowrap;border-radius:6px;padding:9px 6px;font-weight:700;background:rgba(255,255,255,.17);transition:background .25s,color .25s}
+.seg input:checked+span{background:#fff;color:var(--ink)}.seg input:focus-visible+span{outline:3px solid var(--knee);outline-offset:2px}
+.sl{display:flex;align-items:center;gap:14px;font-weight:700}.sl output{min-width:4em;text-align:right}
+input[type=range]{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:none;height:34px;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:currentColor}input[type=range]::-moz-range-track{height:4px;background:currentColor}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:30px;margin-top:-13px;border-radius:5px;background:var(--knee);border:0}
+input[type=range]::-moz-range-thumb{width:22px;height:30px;border-radius:5px;background:var(--knee);border:0}
+#say{margin-top:8px;font-weight:600;min-height:2.7em}
+.wall{position:absolute;inset:0;cursor:grab;touch-action:pan-y;--u:min(.52svh,5.4px);--f:15svh}
+.wall:active{cursor:grabbing}
+.wall .r{position:absolute;left:0;right:0;border-top:1.5px solid rgba(255,255,255,.34);padding:4px var(--m);font-weight:650;pointer-events:none}
+.fl{position:absolute;left:0;right:0;bottom:0;height:var(--f);background:#152ca6}
+#knee{position:absolute;left:0;right:0;border-top:4px dashed var(--knee);z-index:3;pointer-events:none;transition:bottom .35s var(--ease)}
+#knee b{position:absolute;right:var(--m);bottom:7px;background:var(--knee);color:var(--ink);border-radius:5px;padding:5px 10px;font-weight:750}
+#rail{position:absolute;left:0;bottom:var(--f);display:flex;align-items:flex-end;gap:calc(var(--u)*11);padding:0 6vw;will-change:transform;width:max-content}
+#rail button{position:relative;height:calc(var(--h)*var(--u));flex:none;transform-origin:50% 100%;transition:opacity .4s,filter .4s;outline-offset:8px}
+#rail img{height:100%;width:auto;pointer-events:none;transform-origin:50% 100%}
+#rail span{position:absolute;left:50%;top:calc(100% + 18px);translate:-50% 0;white-space:nowrap;font-weight:700;text-align:center;line-height:1.2}
+#rail .no{opacity:.32}
+#rail :focus-visible{outline-color:var(--knee)}
+
+/* room */
+#room{padding:12vh 0 0}
+#room .tp{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;padding:0 var(--m) 26px}
+#room h2,#book h2{font-size:clamp(46px,6.5vw,124px);margin-left:-.04em}
+.pt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pt label{cursor:pointer}.pt input{position:absolute;opacity:0}.pt i{display:block;width:44px;height:44px;border-radius:6px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.pt input:checked+i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}.pt input:focus-visible+i{outline:3px solid var(--blue);outline-offset:7px}
+.btn{background:var(--ink);color:#fff;border-radius:6px;padding:13px 19px;font-weight:700;line-height:1.2;transition:background .25s}.btn:hover{background:var(--blue)}
+#set{position:relative;height:max(78svh,560px);overflow:hidden;background:var(--wl,#f4a9bd);transition:background .5s;touch-action:pan-y}
+#set .fr{position:absolute;left:0;right:0;bottom:0;height:42%;background:var(--fr,#c98e5a);transition:background .5s}
+#set .fr::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:rgba(255,255,255,.75)}
+#set .fr::after{content:"";position:absolute;inset:14px 0 0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 2px,transparent 2px 13vw);transform:perspective(500px) rotateX(38deg);transform-origin:50% 0;scale:1.5 1.4}
+#set .lamp{position:absolute;left:50%;top:-4px;translate:-50% 0;width:clamp(130px,15vw,230px)}
+#tb{position:absolute;left:50%;translate:-50% 0;pointer-events:none}
+.ac{position:absolute;left:0;top:0;cursor:grab;touch-action:none;transform-origin:50% 100%;will-change:transform}
+.ac:active{cursor:grabbing}.ac img{width:100%;height:100%;pointer-events:none}
+.ac::before{content:"";position:absolute;left:4%;right:4%;bottom:-3%;height:9%;border-radius:50%;background:rgba(20,10,5,.24);z-index:-1}
+#hint{padding:12px var(--m) 0;font-weight:600}
+
+/* booking */
+#book{padding-top:12vh;padding-bottom:13vh;row-gap:40px}
+#book h2{grid-column:1/-1}
+#bl{grid-column:1/6;list-style:none;padding:0}
+#bl li{display:grid;grid-template-columns:76px minmax(0,1fr) auto auto;gap:18px;align-items:center;border-top:2px solid var(--ink);padding:10px 0}
+#bl .th{height:76px;background:var(--c);border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding:7px}
+#bl .th img{max-width:100%;max-height:100%}
+#bl b{font-size:clamp(23px,2.2vw,38px);font-weight:750;letter-spacing:-.045em;line-height:1}
+#bl .x{text-decoration:underline;text-underline-offset:3px;padding:10px 0}
+.cs{grid-column:6/-1;background:#fff;border-radius:10px;padding:22px;align-self:start}
+.cs .sm{font-size:clamp(34px,3.7vw,66px);font-weight:750;letter-spacing:-.055em;line-height:1;margin:4px 0 20px}
+.cs label{display:block;font-weight:700}.cs input{width:100%;border:0;border-bottom:2px solid var(--ink);padding:10px 0;font-size:20px;margin-bottom:20px;border-radius:0;background:none}
+.cs input::placeholder{color:#5d616b}
+#ms{min-height:4.1em;margin-top:14px;font-weight:600}
+
+footer.g8{overflow:hidden;background:var(--ink);color:#fff;padding-top:56px;padding-bottom:24px;row-gap:46px;align-items:start}
+footer ul{list-style:none;padding:0;grid-column:span 1;line-height:1.55}footer .wd{grid-column:span 2;columns:2;column-gap:var(--g)}
+footer li>*:hover{color:#9db0ff}
+footer .bt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:flex-end}
+footer .bt b{font-size:clamp(70px,15.8vw,310px);line-height:.98;letter-spacing:-.075em;font-weight:780;margin:0 0 .03em -.05em}
+footer .by{background:var(--blue)}footer .by:hover{background:#fff;color:var(--ink)}
+
+/* the card */
+#card{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--c);color:var(--k);overflow:auto}
+#card::backdrop{background:none}
+#card .in{position:relative;min-height:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:auto 1fr auto;gap:var(--g);padding:18px var(--m) 20px;overflow:hidden}
+#card h2{grid-column:1/6;grid-row:1/3;font-size:clamp(80px,16vw,300px);line-height:.8;margin-left:-.05em;padding-top:.06em}
+#card .cl{grid-column:7/-1;justify-self:end;align-self:start;z-index:3}
+.pill{background:var(--ink);color:#fff;border-radius:6px;padding:12px 18px;font-weight:700;line-height:1.2;transition:background .25s,color .25s}.pill:hover{background:#fff;color:var(--ink)}
+#card .st{position:absolute;left:50%;bottom:0;height:82svh;width:44%;translate:-52% 0;pointer-events:none}
+#card .st img{position:absolute;left:50%;bottom:5svh;height:calc(var(--h)*.62svh);max-height:78svh;width:auto;max-width:none;translate:-50% 0;transition:scale .5s var(--ease)}
+#card .st.fp img{scale:-1 1}
+#card .ms{position:absolute;right:calc(50% + var(--w)*.5 + 20px)}
+#card dl{grid-column:7/-1;grid-row:2;align-self:end;z-index:2}
+#card dl div{display:flex;justify-content:space-between;gap:10px;border-top:2px solid;padding:9px 0;font-weight:700}#card dd{margin:0;text-align:right}
+#card .ln{grid-column:1/3;grid-row:3;align-self:end;font-size:clamp(20px,1.75vw,31px);font-weight:700;letter-spacing:-.035em;line-height:1.05;z-index:2}
+#card .ln img{width:min(150px,60%);border-radius:6px;margin-bottom:16px}
+#card .ac2{grid-column:7/-1;grid-row:3;display:flex;flex-wrap:wrap;gap:8px;align-self:end;z-index:2}
+#card .ac2 .bg{flex:1 0 100%;text-align:center;padding:17px}
+#card .ac2 button:not(.bg){flex:1;text-align:center;white-space:nowrap}
+#card[open] .st img{animation:drop .62s var(--ease) both}
+#card[open] h2{animation:up .5s var(--ease) both}
+@keyframes drop{0%{transform:translateY(-105%)}62%{transform:translateY(0) scale(1.05,.94)}80%{transform:scale(.985,1.02)}100%{transform:none}}
+@keyframes up{0%{transform:translateY(30%);opacity:0}}
+
+@media(max-width:860px){
+ :root{--m:14px;--g:8px}
+ header.g8{grid-template-columns:auto 1fr auto}header .lg{font-size:min(21px,5.1vw)}header .by{grid-column:auto;justify-self:center;font-size:min(15px,3.45vw);padding:9px 8px}header .bw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bk b{padding:7px 8px;margin:0}header .nv{display:none}
+ #seats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:30px}#seats h1{grid-column:1/-1;font-size:14.6vw;margin-bottom:6px}#seats .nt{grid-column:1/-1;font-size:27px}
+ #line{height:max(100svh,700px)}#line h2{top:20px;font-size:14vw}#line .ct{left:var(--m);right:var(--m);top:calc(14vw + 34px);width:auto}
+ .wall{--u:min(.36svh,3.4px);--f:17svh}
+ #room h2,#book h2{font-size:14vw}
+ #set{height:500px}
+ #bl,.cs{grid-column:1/-1}#bl li{grid-template-columns:62px minmax(0,1fr) auto auto;gap:11px}#bl .th{height:62px}#bl b{font-size:22px}
+ footer ul,footer .wd{grid-column:span 4}
+ #card .in{grid-template-rows:auto auto 1fr auto auto}#card h2{grid-column:1/7;grid-row:1;font-size:23vw}#card .cl{grid-column:7/-1;grid-row:1}
+ #card .ln{grid-column:1/-1;grid-row:2;align-self:start;padding-top:8px;font-size:20px}#card .ln img{display:none}
+ #card .st{position:relative;grid-column:1/-1;grid-row:3;left:auto;translate:none;width:100%;height:auto;min-height:38svh}
+ #card .st img{bottom:10px;height:calc(var(--h)*.35svh);max-height:44svh}
+ #card dl{grid-column:1/-1;grid-row:4}#card dl div{padding:6px 0}#card .ac2{grid-column:1/-1;grid-row:5}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="g8"><a class="lg" href="#top">Fourlegs</a><a class="by" href="https://syed-m-tayyab-portfolio.netlify.app/" target="_blank" rel="noopener">Developed by Syed Muhammad Tayyab</a><a class="nv" href="#seats" style="grid-column:5">Models</a><a class="nv" href="#line">Line-up</a><a class="nv" href="#room">On set</a><a class="bk" href="#book"><span class="bw">Bookings</span><b class="nn">0</b></a></header>
+<main id="top">
+<section id="seats" class="g8"><h1>A model agency for chairs</h1></section>
+
+<section id="line" aria-label="Line-up"><h2>Line-up</h2>
+ <div class="ct"><div class="seg" id="use" role="radiogroup" aria-label="Where you will sit"></div><div class="sl"><label for="ht">Your height</label><input type="range" id="ht" min="145" max="205" value="172"><output id="ho" for="ht"></output></div><p id="say" aria-live="polite"></p></div>
+ <div class="wall" id="wall"><div class="fl"></div><div id="knee"><b></b></div><div id="rail"></div></div></section>
+
+<section id="room"><div class="tp"><h2>On set</h2><div class="pt" id="paint" role="radiogroup" aria-label="Wall and floor"></div><button class="btn" id="shuf">New cast</button></div>
+ <div id="set"><div class="fr"></div><svg class="lamp" viewBox="0 0 200 190" aria-hidden="true"><path d="M100 0v92" stroke="#0e0f12" stroke-width="4"/><path d="M100 88c52 0 88 42 92 84H8c4-42 40-84 92-84z" fill="#0e0f12"/><ellipse cx="100" cy="172" rx="92" ry="10" fill="#fff3b8"/></svg><svg id="tb" viewBox="0 0 400 210" aria-hidden="true"><path d="M200 60v116" stroke="#1b1c20" stroke-width="20"/><ellipse cx="200" cy="184" rx="86" ry="20" fill="#1b1c20"/><ellipse cx="200" cy="56" rx="198" ry="50" fill="#c9cbd1"/><ellipse cx="200" cy="48" rx="198" ry="48" fill="#fff"/></svg></div>
+ <p id="hint">Drag anyone anywhere. Chairs you book walk on by themselves.</p></section>
+
+<section id="book" class="g8"><h2>Call sheet</h2><ul id="bl"></ul><form class="cs" id="cs" novalidate><div>Total</div><div class="sm" id="sm"></div><label for="nm">Your name</label><input id="nm" type="text" maxlength="30" autocomplete="off" placeholder="Who is sitting?"><button class="btn">Confirm the booking</button><p id="ms" role="status"></p></form></section>
+</main>
+<footer class="g8"><ul><li><a href="#seats">Models</a></li><li><a href="#line">Line-up</a></li><li><a href="#room">On set</a></li><li><a href="#book">Bookings</a></li><li><a href="https://github.com/Syed-Muhammad-Tayyab" target="_blank" rel="noopener">GitHub</a></li></ul><ul class="wd" id="fm"></ul><div class="bt"><b aria-hidden="true">Fourlegs</b><a class="by" href="https://syed-m-tayyab-portfolio.netlify.app/" target="_blank" rel="noopener">Developed by Syed Muhammad Tayyab</a></div></footer>
+
+<dialog id="card" aria-labelledby="cn"><div class="in"><h2 id="cn"></h2><button class="pill cl" id="cx">Close</button><div class="st" id="cst"><img alt=""></div><p class="ln" id="cl"></p><dl id="cd"></dl><div class="ac2"><button class="pill bg" id="cb"></button><button class="pill" id="cp">Previous</button><button class="pill" id="cf">Other side</button><button class="pill" id="cnx">Next</button></div></div></dialog>
+<script>const IMG={astrid:"img/astrid.jpg",blanche:"img/blanche.jpg",bluma:"img/bluma.jpg",bruno:"img/bruno.jpg",dolly:"img/dolly.jpg",edith:"img/edith.jpg",fifi:"img/fifi.jpg",greta:"img/greta.jpg",ines:"img/ines.jpg",juno:"img/juno.jpg",klaus:"img/klaus.jpg",marin:"img/marin.jpg",oakes:"img/oakes.jpg",olwen:"img/olwen.jpg",otis:"img/otis.jpg",pell:"img/pell.jpg",rosalind:"img/rosalind.jpg",rufus:"img/rufus.jpg",sol:"img/sol.jpg",tango:"img/tango.jpg",twig:"img/twig.jpg",vega:"img/vega.jpg",vince:"img/vince.jpg",wendell:"img/wendell.jpg"};
+const CUT={astrid:"cut/astrid.webp",blanche:"cut/blanche.webp",bluma:"cut/bluma.webp",bruno:"cut/bruno.webp",dolly:"cut/dolly.webp",edith:"cut/edith.webp",fifi:"cut/fifi.webp",greta:"cut/greta.webp",ines:"cut/ines.webp",juno:"cut/juno.webp",klaus:"cut/klaus.webp",marin:"cut/marin.webp",oakes:"cut/oakes.webp",olwen:"cut/olwen.webp",otis:"cut/otis.webp",pell:"cut/pell.webp",rosalind:"cut/rosalind.webp",rufus:"cut/rufus.webp",sol:"cut/sol.webp",tango:"cut/tango.webp",twig:"cut/twig.webp",vega:"cut/vega.webp",vince:"cut/vince.webp",wendell:"cut/wendell.webp"};
+const AR={"olwen": 0.854, "greta": 0.584, "pell": 0.605, "ines": 0.561, "rufus": 0.627, "klaus": 0.545, "marin": 0.548, "vega": 0.637, "bluma": 0.936, "dolly": 0.791, "oakes": 1.017, "edith": 0.463, "wendell": 0.671, "sol": 0.791, "twig": 0.476, "otis": 0.668, "bruno": 0.588, "tango": 0.83, "juno": 0.777, "rosalind": 0.507, "fifi": 0.659, "blanche": 0.668, "astrid": 0.743, "vince": 0.74};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),wait=t=>new Promise(r=>setTimeout(r,t));
+/* id, name, type, height, seat, width, kg, price, card colour, line, use */
+const M=[
+['dolly','Dolly','Armchair',78,43,66,13,38000,'#ff5a36','Soft voice, four strong legs, never late.','r'],
+['fifi','Fifi','Folding chair',82,45,42,5.5,9500,'#12813f','Works outdoors. Folds under pressure, on purpose.','t'],
+['oakes','Mr. Oakes','Club chair',82,44,88,31,96000,'#e2b48a','Has been in the business longer than the building.','r'],
+['sol','Sol','Dining chair',78,45,52,4.5,24000,'#f2c200','Good in any light. Mostly plywood, entirely charm.','t'],
+['klaus','Klaus','Bar chair',104,74,47,6,21000,'#ff8fb1','Looks down on everyone and is usually right.','c'],
+['juno','Juno','Armchair',76,46,58,6,42000,'#ffb59c','Three materials, one opinion.','t'],
+['astrid','Astrid','Lounge chair',71,38,64,8,88000,'#1c3b36','Said four legs on the form. We let it go.','r'],
+['marin','Marin','Dining chair',84,46,42,5,16500,'#ffd9b0','Raised by the sea, seated by the window.','t'],
+['vega','Dr. Vega','Desk chair',118,48,68,19,74000,'#8b7bff','Adjusts to anyone. Will mention your posture.','t'],
+['blanche','Blanche','Dining chair',82,46,50,4,8800,'#c3402f','Weighs nothing, wipes clean, holds no grudges.','t'],
+['otis','Otis','Work stool',62,62,42,8,19500,'#f5b301','Always going up and down. It is the screw.','c'],
+['ines','Ines','Ladder back',88,45,45,5,14000,'#1f4d2c','Country work only. Creaks on request.','t'],
+['tango','Tango','Armchair',78,46,61,4.3,18000,'#bfe3ff','Arrives before the rest of the room does.','t'],
+['bluma','Bluma','Lounge chair',80,42,74,14,52000,'#ffe36e','Hugs back.','r'],
+['pell','Pell','Counter stool',66,66,38,4,7900,'#5c8fb8','Quiet. Carries its own handle.','c'],
+['wendell','Wendell','Spindle chair',92,45,46,5,13500,'#d9c9f2','Plays grandfathers and kitchens.','t'],
+['rosalind','Rosalind','Garden chair',88,44,40,12,27000,'#2b1a3a','Cast iron, and cast in everything.','t'],
+['vince','Vince','Folding chair',78,44,46,3.9,5200,'#ff6b3d','Stands in for anybody at five minutes’ notice.','t'],
+['greta','Greta','Dining chair',96,48,54,7,29000,'#ffd21f','Sits up straight so you will too.','t'],
+['twig','Twig','Bar stool',74,74,36,3.8,6900,'#2f7d7a','Backless. Fearless.','c'],
+['rufus','Rufus','Desk chair',82,47,58,11,33000,'#bcd9c4','Rolls in, rolls out, leaves no marks.','t'],
+['edith','Edith','Dining chair',83,45,44,5,15500,'#f7a6b8','Nothing to prove. Look at that joint.','t'],
+['bruno','Bruno','Bar stool',65,65,40,6,12500,'#ff7a1a','Heavy build, wool hat.','c'],
+['olwen','Olwen','Lounge chair',76,40,66,9,45000,'#3d5a45','Turns away when she is bored.','r']].map(a=>({id:a[0],n:a[1],t:a[2],h:a[3],s:a[4],w:a[5],kg:a[6],p:a[7],c:a[8],l:a[9],u:a[10],ar:AR[a[0]]}));
+const by=Object.fromEntries(M.map(m=>[m.id,m])),rs=n=>'Rs '+n.toLocaleString('en-US');
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};M.forEach(m=>m.k=lum(m.c)>.19?'#0e0f12':'#ffffff');
+
+/* ---- seats ---- */
+const S=$('#seats');
+S.insertAdjacentHTML('beforeend',M.map((m,i)=>`<button class="t" data-id="${m.id}" style="--c:${m.c}" aria-label="${m.n}, ${m.t.toLowerCase()}, ${rs(m.p)}"><span class="bx"><span class="un"><img src="${CUT[m.id]}" alt=""></span><span class="pan"><img src="${IMG[m.id]}" alt=""></span></span><span class="no">${m.n}</span></button>`).join('')+`<p class="nt">Twenty-four on the books. Point at one and the seat goes up. Or ask for <button id="wv">the wave</button>.</p>`);
+const T=$$('.t'),mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};let busy=0;
+/* a wave of hinges: 81 degrees in eight frames */
+function wave(cx,cy,{sp=.62,hold=420}={}){if(still)return 0;let mx=0;for(const t of T){const[a,b]=mid(t);if(b<-innerHeight||b>innerHeight*2)continue;const d=Math.hypot(a-cx,b-cy)*sp;mx=Math.max(mx,d);setTimeout(()=>t.classList.add('up'),d);setTimeout(()=>t.classList.remove('up'),d+hold)}return mx+hold}
+const crowd=()=>wave(-60,innerHeight*.5,{sp:.75,hold:380});$('#wv').onclick=crowd;
+if(!still){T.forEach(t=>{t.classList.add('up')});requestAnimationFrame(()=>T.forEach((t,i)=>setTimeout(()=>t.classList.remove('up'),260+(i%8)*75+(i/8|0)*110)));setInterval(()=>{if(!busy&&!document.hidden&&!card.open&&S.getBoundingClientRect().bottom>innerHeight*.5&&!S.matches(':hover'))crowd()},9000)}
+T.forEach(t=>t.onclick=async()=>{if(busy)return;const m=by[t.dataset.id];if(still){open(m);return}busy=1;S.style.setProperty('--w',m.c);S.classList.add('mono');const[cx,cy]=mid(t);let mx=0;for(const o of T)if(o!=t){const[a,b]=mid(o);if(b<-300||b>innerHeight+300)continue;const an=Math.atan2(b-cy,a-cx),d=Math.hypot(a-cx,b-cy)*.42+((an+Math.PI)/6.283)*170;mx=Math.max(mx,d);setTimeout(()=>o.classList.add('up'),d)}
+ await wait(mx+430);open(m);await wait(200);T.forEach(o=>o.classList.remove('up'));S.classList.remove('mono');busy=0});
+
+/* ---- card ---- */
+const card=$('#card');let cur=null;
+function open(m){cur=m;card.style.setProperty('--c',m.c);card.style.setProperty('--k',m.k);$('#cn').textContent=m.n;$('#cl').innerHTML=`<img src="${IMG[m.id]}" alt="${m.n} photographed in place">${m.l}`;const st=$('#cst');st.classList.remove('fp');st.style.setProperty('--h',m.h);const im=st.firstElementChild,ni=im.cloneNode();ni.src=CUT[m.id];ni.alt=`${m.n}, ${m.t.toLowerCase()}`;im.replaceWith(ni);
+ $('#cd').innerHTML=[['Type',m.t],['Height',m.h+' cm'],['Seat',m.s+' cm'],['Width',m.w+' cm'],['Weight',m.kg+' kg'],['Fee',rs(m.p)]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');lab();if(!card.open)card.showModal();card.scrollTop=0}
+const lab=()=>{if(cur)$('#cb').textContent=bk.includes(cur.id)?`${cur.n} is booked. Release`:`Book ${cur.n}`};
+const step=d=>open(M[(M.indexOf(cur)+d+M.length)%M.length]);$('#cx').onclick=()=>card.close();$('#cp').onclick=()=>step(-1);$('#cnx').onclick=()=>step(1);$('#cf').onclick=()=>$('#cst').classList.toggle('fp');
+card.addEventListener('keydown',e=>{if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
+$('#cb').onclick=()=>{const i=bk.indexOf(cur.id);i<0?(bk.push(cur.id),walk(cur.id)):bk.splice(i,1);sheet();lab()};
+$('#fm').innerHTML=M.map(m=>`<li><button data-id="${m.id}">${m.n}</button></li>`).join('');$('#fm').onclick=e=>{const b=e.target.closest('button');b&&open(by[b.dataset.id])};
+
+/* ---- line-up ---- */
+const rail=$('#rail'),wall=$('#wall');for(let c=0;c<=120;c+=20)wall.insertAdjacentHTML('afterbegin',`<div class="r" style="bottom:calc(var(--f) + ${c}*var(--u));${c?'':'border:0'}">${c?c+' cm':''}</div>`);wall.prepend($('.fl'));
+const LU=[...M].sort((a,b)=>a.s-b.s||a.h-b.h);rail.innerHTML=LU.map(m=>`<button data-id="${m.id}" style="--h:${m.h}" aria-label="${m.n}, seat at ${m.s} centimetres"><img src="${CUT[m.id]}" alt=""><span>${m.n}</span></button>`).join('');
+const R=[...rail.children].map((b,i)=>({b,m:LU[i],a:0,v:0,y:0,vy:0}));
+$('#use').innerHTML=[['t','At a table'],['c','At a counter'],['r','To read']].map((u,i)=>`<label><input type="radio" name="us" value="${u[0]}" ${i?'':'checked'}><span>${u[1]}</span></label>`).join('');
+let use='t',H0=172,x=0,vx=0,tx=null;
+function fit(go){const s=Math.round(H0*.25+3+(use=='c'?23:use=='r'?-4:0)),tol=use=='c'?6:use=='r'?3:2;$('#ho').textContent=H0+' cm';$('#knee').style.bottom=`calc(var(--f) + ${s}*var(--u))`;$('#knee b').textContent=`Sit at ${s} cm`;const ok=[];for(const r of R){const y=r.m.u==use&&Math.abs(r.m.s-s)<=tol;r.b.classList.toggle('no',!y);if(y){ok.push(r.m.n);if(!r.ok&&!still)r.vy=-420}r.ok=y}
+ $('#say').textContent=ok.length?ok.length==1?`${ok[0]} fits you.`:ok.length<6?`${ok.slice(0,-1).join(', ')} and ${ok.at(-1)} fit you.`:`${ok.length} chairs fit you. Drag along the wall to meet them.`:'Nobody on the books fits. Bring a cushion.';
+ const f=R.find(r=>r.ok);if(go&&f){tx=-(f.b.offsetLeft-innerWidth*(innerWidth<860?.12:.16))}}
+$('#ht').oninput=e=>{H0=+e.target.value;fit(1);if(still&&tx!=null){x=cl(tx,min(),0);put()}};$('#use').onchange=e=>{use=e.target.value;fit(1)};
+const min=()=>Math.min(0,innerWidth-rail.scrollWidth);
+let dr=null,mv=0;wall.addEventListener('pointerdown',e=>{dr={x:e.clientX,o:x,id:e.pointerId,l:e.clientX,t:performance.now()};mv=0;vx=0;tx=null});
+addEventListener('pointermove',e=>{if(!dr||e.pointerId!=dr.id)return;const d=e.clientX-dr.x;mv=Math.max(mv,Math.abs(d));const n=performance.now(),dt=Math.max(8,n-dr.t);vx=vx*.6+(e.clientX-dr.l)/dt*1000*.4;dr.l=e.clientX;dr.t=n;x=dr.o+d;const m=min();if(x>0)x*=.35;if(x<m)x=m+(x-m)*.35;if(still)put()});
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>dr=null);
+rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(mv<7||!e.detail))open(by[b.dataset.id])});rail.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){tx=-(e.target.offsetLeft-innerWidth*.3);$('#wall').scrollLeft=0;if(still){x=cl(tx,min(),0);tx=null;put()}}});
+$('#wall').addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();x=cl(x-e.deltaX,min(),0);tx=null}},{passive:false});
+const put=()=>rail.style.transform=`translate3d(${x}px,0,0)`;let px=0,on=0,last=0;new IntersectionObserver(e=>on=e[0].isIntersecting).observe(wall);
+function loop(t){const dt=cl((t-last)/1000,.001,.033);last=t;if(on){const m=min();if(!dr){if(tx!=null){const g=cl(tx,m,0);x+=(g-x)*(1-Math.pow(.004,dt));if(Math.abs(g-x)<.5)tx=null}else{x+=vx*dt;vx*=Math.pow(.05,dt);if(x>0||x<m){const e=x>0?0:m;x+=(e-x)*(1-Math.pow(.0005,dt));vx*=.8}}}put();const V=(x-px)/dt;px=x;
+ for(const r of R){r.v+=((cl(-V*.006,-13,13)-r.a)*150-r.v*11)*dt;r.a+=r.v*dt;r.vy+=2600*dt;r.y+=r.vy*dt;let sq=0;if(r.y>0){r.y=0;r.vy=r.vy>160?-r.vy*.34:0}r.b.style.transform=r.a*r.a+r.y*r.y<.0004?'':`translateY(${r.y}px) skewX(${r.a}deg)`}}requestAnimationFrame(loop)}
+if(!still)requestAnimationFrame(loop);
+
+/* ---- on set ---- */
+const set=$('#set'),tb=$('#tb');let A=[],sw,sh,z=1;const PA=[['#f4a9bd','#c98e5a'],['#0f6b52','#d8b98c'],['#f2b705','#7a3b24'],['#bcd7ee','#dfe2e4'],['#e8482b','#f0c9a0'],['#23252b','#8a8d95']];
+$('#paint').innerHTML=PA.map((p,i)=>`<label><input type="radio" name="pp" value="${i}" ${i?'':'checked'} aria-label="${['Pink','Green','Yellow','Pale blue','Red','Black'][i]} wall"><i style="--c:${p[0]}"></i></label>`).join('');$('#paint').onchange=e=>{const p=PA[e.target.value];set.style.setProperty('--wl',p[0]);set.style.setProperty('--fr',p[1])};
+const unit=()=>Math.min(sh*.0054,sw*.0075),dep=y=>.74+.5*cl((y-.58)/.42);
+function pl(a,an){const k=unit()*dep(a.y),h=a.m.h*k,w=h*a.m.ar;a.e.style.width=w+'px';a.e.style.height=h+'px';a.e.style.zIndex=Math.round(a.y*1000);const to=`translate(${a.x*sw-w/2}px,${a.y*sh-h}px) scaleX(${a.f})`;a.e.style.transform=to;if(an&&!still)a.e.animate([{transform:`translate(${a.x*sw-w/2}px,${-h*1.3}px) scaleX(${a.f})`,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:to,offset:.62},{transform:to+' scale(1.06,.92)',offset:.72,transformOrigin:'50% 100%'},{transform:to+' scale(.985,1.02)',offset:.86},{transform:to}],{duration:620,delay:an-1,fill:'backwards'})}
+function add(id,x0,y0,d){const m=by[id],e=document.createElement('div');e.className='ac';e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',`${m.n}. Move with the arrow keys`);e.innerHTML=`<img src="${CUT[id]}" alt="">`;set.append(e);const a={id,m,e,x:x0,y:y0,f:x0>.5?-1:1};A.push(a);pl(a,1+d);let g=null;
+ e.onpointerdown=q=>{e.setPointerCapture(q.pointerId);g=[q.clientX/sw-a.x,q.clientY/sh-a.y]};e.onpointermove=q=>{if(!g)return;a.x=cl(q.clientX/sw-g[0],.04,.96);a.y=cl(q.clientY/sh-g[1],.62,.985);pl(a)};e.onpointerup=e.onpointercancel=()=>g=null;
+ e.ondblclick=()=>{a.f*=-1;pl(a)};e.onkeydown=q=>{const k={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]}[q.key];if(k){q.preventDefault();a.x=cl(a.x+k[0],.04,.96);a.y=cl(a.y+k[1],.62,.985);pl(a)}}}
+const SP=[[.16,.80],[.84,.80],[.33,.965],[.68,.965],[.36,.70],[.64,.70]],SPm=[[.17,.78],[.83,.78],[.27,.975],[.74,.975]],ORD=['sol','tango','juno','fifi','marin','dolly','blanche','rosalind','vega','greta','edith','bluma','wendell','rufus','ines','oakes'];let oi=0;
+function cast(){A.forEach(a=>a.e.remove());A=[];const s=sw<700?SPm:SP;const own=bk.slice(0,s.length),p=[...own];while(p.length<s.length){const c=ORD[oi++%ORD.length];if(!p.includes(c))p.push(c)}s.forEach((q,i)=>add(p[i],q[0],q[1],i*110))}
+function walk(id){if(A.some(a=>a.id==id))return;const s=sw<700?SPm:SP,free=A.findIndex(a=>!bk.includes(a.id));let q=[.5,.97];if(free>=0){q=[A[free].x,A[free].y];A[free].e.remove();A.splice(free,1)}add(id,q[0],q[1],0)}
+function rs2(){sw=set.clientWidth;sh=set.clientHeight;const w=Math.min(sw*(sw<700?.56:.36),unit()*175);tb.style.width=w+'px';tb.style.bottom=sh*.1+'px';tb.style.zIndex=860;A.forEach(a=>pl(a))}
+
+/* ---- call sheet ---- */
+let bk=[];function sheet(){const n=bk.length;$$('.nn').forEach(e=>e.textContent=n);$('#bl').innerHTML=n?bk.map(i=>{const m=by[i];return`<li><span class="th" style="--c:${m.c}"><img src="${CUT[i]}" alt=""></span><b>${m.n}</b><span>${rs(m.p)}</span><button class="x" data-id="${i}" aria-label="Release ${m.n}">Release</button></li>`}).join(''):'<li style="display:block;padding:18px 0"><b>Nobody yet. Open a model and press Book.</b></li>';$('#sm').textContent=rs(bk.reduce((a,i)=>a+by[i].p,0));$('#ms').textContent=''}
+$('#bl').onclick=e=>{const b=e.target.closest('.x');if(b){bk.splice(bk.indexOf(b.dataset.id),1);sheet()}};
+$('#cs').onsubmit=e=>{e.preventDefault();const n=$('#nm').value.trim(),m=$('#ms');if(!bk.length){m.textContent='Book at least one chair first.';return}if(!n){m.textContent='Add your name first.';$('#nm').focus();return}m.textContent=`Thank you, ${n}. ${bk.length==1?by[bk[0]].n+' is':bk.length+' chairs are'} getting ready. This is a demo, so nothing was ordered or sent.`};
+sheet();rs2();cast();fit();const go0=()=>{fit(1);if(tx!=null)x=cl(tx,min(),0);px=x;tx=null;put()};addEventListener('load',go0);Promise.all([...rail.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(go0);let ow=innerWidth;addEventListener('resize',()=>{if(innerWidth!=ow){ow=innerWidth;x=cl(x,min(),0);rs2()}});$('#shuf').onclick=cast;
+</script>
+</body>
+</html>
